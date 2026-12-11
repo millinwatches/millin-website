@@ -73,9 +73,9 @@ for page in sorted(root.rglob("*.html")):
     img_counter = [0]
     def img_repl(m):
         tag = m.group(0)
-        tag = re.sub(r"\sloading=(['"]).*?\1", "", tag, flags=re.I)
-        tag = re.sub(r"\sdecoding=(['"]).*?\1", "", tag, flags=re.I)
-        tag = re.sub(r"\sfetchpriority=(['"]).*?\1", "", tag, flags=re.I)
+        tag = re.sub(r"\sloading=[\x22\x27].*?[\x22\x27]", "", tag, flags=re.I)
+        tag = re.sub(r"\sdecoding=[\x22\x27].*?[\x22\x27]", "", tag, flags=re.I)
+        tag = re.sub(r"\sfetchpriority=[\x22\x27].*?[\x22\x27]", "", tag, flags=re.I)
         tag = re.sub(r"\s+", " ", tag)
         priority = img_counter[0] == 0
         img_counter[0] += 1
