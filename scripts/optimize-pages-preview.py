@@ -123,9 +123,6 @@ for page in sorted(root.rglob("*.html")):
 redirects = root / "_redirects"
 existing = redirects.read_text(encoding="utf-8") if redirects.exists() else ""
 lines = [line for line in existing.splitlines() if not re.match(r"\s*/\*\s+/index\.html\s+200\s*$", line)]
-for route in ("/journal /index.html 200", "/journal/* /index.html 200"):
-    if route not in lines:
-        lines.append(route)
 redirects.write_text("\n".join(lines).strip() + "\n", encoding="utf-8")
 
 # Cache immutable media separately from HTML and strengthen baseline headers.
