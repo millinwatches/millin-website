@@ -115,6 +115,11 @@ for page in sorted(root.rglob("*.html")):
                     html = html[:head_end.start()] + f'<meta property="{prop}" content="{value}">\n' + html[head_end.start():]
                     head_end = re.search(r"</head\s*>", html, re.I)
 
+    # Make the compact navigation control discoverable to assistive technology.
+    if 'id="mm-navigation-accessibility"' not in html and re.search(r"</body\\s*>", html, re.I):
+        navigation_a11y = """<script id="mm-navigation-accessibility">(() => { const nameMenu = () => { document.querySelectorAll('button').forEach(button => { if (button.classList.contains('lg:hidden') && !button.hasAttribute('aria-label')) button.setAttribute('aria-label', 'Navigation menu'); }); }; nameMenu(); new MutationObserver(nameMenu).observe(document.documentElement, { childList: true, subtree: true }); })();</script>\\n"""
+        html = re.sub(r"(</body\\s*>)", lambda match: navigation_a11y + match.group(1), html, count=1, flags=re.I)
+
     page.write_text(html, encoding="utf-8")
     stats["html"] += 1
     stats["after"] += len(html.encode("utf-8"))
