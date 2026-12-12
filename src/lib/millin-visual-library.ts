@@ -33,6 +33,7 @@ import _BESPOKE_M001    from "../imports/image_1785511697495_4bbb6k.png"; // MAS
 import _BESPOKE_COL_001 from "../imports/BESPOKE-COL-001.png";           // BESPOKE-COL-001 · Production asset · Collector Conversation
 import _BESPOKE_CRA_001 from "../imports/BESPOKE-CRA-001.png";           // MASTER-011 · The Bespoke Sketch · LOCKED
 import _CREATION_YT_001 from "../imports/CREATION-YT-001.png";           // CREATION · Yellow Tiger · MILLIN ORIGINAL
+import _CREATION_GC_001 from "../imports/CREATION-GC-001.webp";       // CREATION · Graceful Crane · user supplied
 import _GUILLOCHE_001   from "../imports/GUILLOCHE-CRA-001.png";          // CRAFT · Guilloché · MILLIN ORIGINAL
 
 // ─── Asset metadata ────────────────────────────────────────────────────────────
@@ -89,7 +90,7 @@ export const MILLIN_META: Record<string, AssetMeta> = {
 
   // ── CREATION ────────────────────────────────────────────────────────────────
   MILLIN_CREATION_YELLOW_TIGER_001:      { status: "MILLIN_ORIGINAL", category: "CREATION", file: "CREATION-YT-001.png", description: "Yellow Tiger — rose gold case, hand-engraved bezel, miniature painting dial, limestone House backdrop", version: "CREATION v1.0 · APPROVED" },
-  MILLIN_CREATION_GRACEFUL_CRANE_001:    { status: "PLACEHOLDER", category: "CREATION", description: "Museum — Fuji with cranes" },
+  MILLIN_CREATION_GRACEFUL_CRANE_001:    { status: "MILLIN_ORIGINAL", category: "CREATION", file: "CREATION-GC-001.webp", description: "Graceful Crane — crane and flowering branches on a pale dial", version: "CREATION v1.0 · USER-SUPPLIED" },
   MILLIN_CREATION_GOLDEN_PEACOCK_001:    { status: "PLACEHOLDER", category: "CREATION", description: "Close-up peacock" },
   MILLIN_CREATION_STARRY_NIGHT_001:      { status: "PLACEHOLDER", category: "CREATION", description: "Van Gogh Starry Night — macro" },
   MILLIN_CREATION_ROYAL_WAVE_001:        { status: "PLACEHOLDER", category: "CREATION", description: "Hokusai Great Wave — Art Institute of Chicago" },
@@ -161,7 +162,7 @@ const MILLIN_ARCHIVE: Record<string, string> = {
 
   // ── CREATION ──────────────────────────────────────────────────────────────────
   MILLIN_CREATION_YELLOW_TIGER_001:      _CREATION_YT_001,
-  MILLIN_CREATION_GRACEFUL_CRANE_001:     "https://images.unsplash.com/photo-1784015697868-18cdca13f1e6",
+  MILLIN_CREATION_GRACEFUL_CRANE_001:     _CREATION_GC_001,
   MILLIN_CREATION_GOLDEN_PEACOCK_001:     "https://images.unsplash.com/photo-1662309905732-0440f31950d4",
   MILLIN_CREATION_STARRY_NIGHT_001:       "https://images.unsplash.com/photo-1775335463671-92bd37ca0ffc",
   MILLIN_CREATION_ROYAL_WAVE_001:         "https://images.unsplash.com/photo-1687382130081-ebd36ecd38a9",
