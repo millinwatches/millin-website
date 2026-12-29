@@ -1,0 +1,92 @@
+name: One-time Geneva archive diagnostic
+
+on:
+  push:
+    branches:
+      - ops/one-time-geneva-diagnostic
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-production-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout production source branch (read-only)
+        uses: actions/checkout@v4
+        with:
+          ref: deploy/maisonmillin
+          path: production
+          persist-credentials: false
+
+      - name: Inspect the exact Pages ZIP without modifying it
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import hashlib
+          import json
+          import sys
+
+          root = Path("production")
+          archive = root / "MAISON_MILLIN_JOURNAL_WITH_CORRESPONDENCE_BACKEND_v5 (3).zip"
+          if not archive.is_file():
+              raise SystemExit(f"STOP: expected archive not found: {archive}")
+
+          report = {
+              "archive": archive.name,
+              "archive_bytes": archive.stat().st_size,
+              "archive_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+              "html_entries": [],
+              "geneva_matches": [],
+              "required_entries": {},
+          }
+
+          required = [
+              "index.html",
+              "creations/index.html",
+              "functions/api/correspondence.js",
+              "_headers",
+              "_redirects",
+          ]
+
+          with ZipFile(archive, "r") as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"STOP: ZIP CRC failure in {bad}")
+              names = set(z.namelist())
+              for item in required:
+                  report["required_entries"][item] = item in names
+
+              for name in sorted(names):
+                  if not name.lower().endswith((".html", ".htm")):
+                      continue
+                  data = z.read(name)
+                  report["html_entries"].append(name)
+                  upper = data.upper()
+                  if b"GENEVA" in upper:
+                      report["geneva_matches"].append({
+                          "path": name,
+                          "geneva_occurrences_case_insensitive": upper.count(b"GENEVA"),
+                          "exact_phrase_occurrences": data.count("THE HOUSE · GENEVA".encode("utf-8")),
+                      })
+
+          report["zip_entry_count"] = len(names)
+          Path("diagnostic-report.json").write_text(
+              json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2, ensure_ascii=False))
+
+          if not all(report["required_entries"].values()):
+              raise SystemExit("STOP: one or more required deployment entries are missing")
+          if not report["geneva_matches"]:
+              raise SystemExit("STOP: no GENEVA text found in archive HTML; target is not identified")
+          PY
+
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: geneva-archive-diagnostic
+          path: diagnostic-report.json
+          if-no-files-found: error
